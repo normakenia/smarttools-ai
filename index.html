@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d1c">
+<title>SmartTools AI</title>
+<style>
+:root{color-scheme:dark;--bg:#100d1c;--panel:#1b1730;--purple:#9b6cff;--text:#f6f2ff;--muted:#b9b0ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#292044,var(--bg) 55%);color:var(--text);font:16px system-ui,Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:28px 18px 50px}.brand{font-weight:800;font-size:26px;letter-spacing:.3px}.brand span{color:var(--purple)}
+.hero{text-align:center;padding:42px 0 28px}.hero h1{font-size:clamp(30px,7vw,48px);margin:0 0 10px}.hero p{color:var(--muted);margin:0 0 22px}
+input,textarea,button{font:inherit;border-radius:13px;border:1px solid #493d66;background:#211b36;color:var(--text);padding:13px}
+.search{width:100%;max-width:620px;background:#fff;color:#171222;border:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
+.card{background:linear-gradient(145deg,#211b36,#171326);border:1px solid #3d3158;border-radius:18px;padding:18px}
+.card h2{font-size:18px;margin:0 0 8px}.card p{color:var(--muted);font-size:14px;min-height:38px}
+button{cursor:pointer;background:#6e43c6;border:0;font-weight:650}button.secondary{background:#34294e;border:1px solid #594777}
+.tool{margin-top:12px}.tool textarea{width:100%;min-height:100px;margin:8px 0}.result{white-space:pre-wrap;color:#d8caff;margin-top:10px}
+.small{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+.hidden{display:none}
+</style>
+</head>
+<body><main>
+<div class="brand">SmartTools <span>AI</span></div>
+<section class="hero">
+<h1>Herramientas inteligentes, en un solo lugar</h1>
+<p>Utilidades sencillas para estudiar, trabajar y organizarte.</p>
+<input id="search" class="search" placeholder="Buscar una herramienta..." aria-label="Buscar herramienta">
+</section>
+<section class="grid" id="cards">
+<article class="card" data-name="contador de palabras"><h2>🔤 Contador de palabras</h2><p>Cuenta palabras y caracteres de un texto.</p><div class="tool"><textarea id="countText" placeholder="Escribe o pega tu texto..."></textarea><div id="countResult" class="result">0 palabras · 0 caracteres</div></div></article>
+<article class="card" data-name="resumidor"><h2>📝 Resumidor básico</h2><p>Extrae las primeras frases de un texto para crear un resumen breve.</p><div class="tool"><textarea id="summaryText" placeholder="Pega aquí el texto..."></textarea><button onclick="summarize()">Resumir</button><div id="summaryResult" class="result"></div></div></article>
+<article class="card" data-name="traductor"><h2>🌐 Traductor</h2><p>Abre Google Translate para traducir entre idiomas.</p><div class="tool"><button onclick="window.open('https://translate.google.com/','_blank')">Abrir traductor</button></div></article>
+<article class="card" data-name="calculadora"><h2>🧮 Calculadora</h2><p>Realiza operaciones matemáticas básicas.</p><div class="tool"><input id="calcInput" placeholder="Ej.: (25+5)*2"><button onclick="calculate()">Calcular</button><div id="calcResult" class="result"></div></div></article>
+<article class="card" data-name="generador de contraseñas"><h2>🔐 Generador de contraseñas</h2><p>Crea una contraseña aleatoria.</p><div class="tool"><button onclick="password()">Generar</button><div id="passResult" class="result"></div></div></article>
+<article class="card" data-name="bloc de notas"><h2>📒 Bloc de notas</h2><p>Guarda notas en este navegador.</p><div class="tool"><textarea id="notes" placeholder="Tus notas..."></textarea><button onclick="saveNotes()">Guardar notas</button><div id="notesResult" class="result"></div></div></article>
+<article class="card" data-name="temporizador"><h2>⏱️ Temporizador</h2><p>Inicia una cuenta atrás en minutos.</p><div class="tool"><input id="minutes" type="number" min="1" placeholder="Minutos"><button onclick="timer()">Iniciar</button><div id="timerResult" class="result"></div></div></article>
+<article class="card" data-name="planificador de tareas"><h2>✅ Planificador de tareas</h2><p>Añade tareas y márcalas al completarlas.</p><div class="tool"><input id="taskInput" placeholder="Nueva tarea"><button onclick="addTask()">Añadir</button><ul id="tasks"></ul></div></article>
+</section>
+<p class="small">SmartTools AI · Prototipo gratuito. Algunas funciones son básicas y no requieren crear una cuenta.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('countText').addEventListener('input',()=>{let t=$('countText').value.trim();$('countResult').textContent=(t?t.split(/\s+/).length:0)+' palabras · '+$('countText').value.length+' caracteres'});
+$('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!c.dataset.name.includes(q)))});
+function summarize(){let t=$('summaryText').value.trim();$('summaryResult').textContent=t?t.split(/(?<=[.!?])\s+/).slice(0,3).join(' '):'Escribe un texto primero.'}
+function calculate(){try{let s=$('calcInput').value;if(!/^[0-9+\-*/().\s%]+$/.test(s))throw 0;$('calcResult').textContent=Function('"use strict";return ('+s+')')()}catch(e){$('calcResult').textContent='Operación no válida.'}}
+function password(){let a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';let p='';for(let i=0;i<16;i++)p+=a[Math.floor(Math.random()*a.length)];$('passResult').textContent=p}
+function saveNotes(){localStorage.setItem('smarttools-notes',$('notes').value);$('notesResult').textContent='Notas guardadas en este navegador.'}
+$('notes').value=localStorage.getItem('smarttools-notes')||'';
+function timer(){let n=Math.max(1,Number($('minutes').value)||1)*60;clearInterval(window.timerId);let end=Date.now()+n*1000;function tick(){let s=Math.max(0,Math.ceil((end-Date.now())/1000));$('timerResult').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)clearInterval(window.timerId)}tick();window.timerId=setInterval(tick,250)}
+function addTask(){let v=$('taskInput').value.trim();if(!v)return;let li=document.createElement('li'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';sp.textContent=' '+v;cb.onchange=()=>sp.style.textDecoration=cb.checked?'line-through':'none';li.append(cb,sp);$('tasks').append(li);$('taskInput').value=''}
+</script></body></html>
